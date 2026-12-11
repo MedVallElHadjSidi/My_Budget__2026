@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/project.dart';
 import '../models/transaction.dart';
 import '../services/firestore_service.dart';
+import 'transaction_form.dart';
 
 class _Totals {
   double credit = 0;
@@ -145,6 +146,14 @@ class ProjectDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(project.name)),
+      floatingActionButton: FloatingActionButton.extended(
+        icon: const Icon(Icons.add),
+        label: const Text('Opération'),
+        onPressed: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => TransactionForm(initialProjectId: project.id!)),
+        ),
+      ),
       body: StreamBuilder<List<TransactionModel>>(
         stream: FirestoreService.instance.projectTransactionsStream(projectId: project.id),
         builder: (context, snap) {
@@ -165,6 +174,7 @@ class ProjectDetailScreen extends StatelessWidget {
                 child: txs.isEmpty
                     ? const Center(child: Text('Aucune opération pour ce projet'))
                     : ListView.builder(
+                        padding: const EdgeInsets.only(bottom: 80),
                         itemCount: txs.length,
                         itemBuilder: (context, i) {
                           final t = txs[i];
