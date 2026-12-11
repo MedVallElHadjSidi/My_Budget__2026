@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/project.dart';
 import '../models/transaction.dart';
 import '../services/firestore_service.dart';
+import '../widgets/error_view.dart';
 import 'transaction_form.dart';
 
 class _Totals {
@@ -55,6 +56,7 @@ class ProjectsScreen extends StatelessWidget {
       body: StreamBuilder<List<Project>>(
         stream: FirestoreService.instance.projectsStream(),
         builder: (context, projSnap) {
+          if (projSnap.hasError) return ErrorView(projSnap.error);
           if (!projSnap.hasData) return const Center(child: CircularProgressIndicator());
           final projects = projSnap.data!;
           if (projects.isEmpty) {
@@ -157,6 +159,7 @@ class ProjectDetailScreen extends StatelessWidget {
       body: StreamBuilder<List<TransactionModel>>(
         stream: FirestoreService.instance.projectTransactionsStream(projectId: project.id),
         builder: (context, snap) {
+          if (snap.hasError) return ErrorView(snap.error);
           if (!snap.hasData) return const Center(child: CircularProgressIndicator());
           final txs = snap.data!;
           final tot = _Totals();

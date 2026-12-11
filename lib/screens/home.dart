@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/account.dart';
 import '../models/transaction.dart';
 import '../services/firestore_service.dart';
+import '../widgets/error_view.dart';
 import 'account_form.dart';
 import 'projects.dart';
 import 'transaction_form.dart';
@@ -40,6 +41,7 @@ class _HomeScreenState extends State<HomeScreen> {
       body: StreamBuilder<List<Account>>(
         stream: FirestoreService.instance.accountsStream(),
         builder: (context, snap) {
+          if (snap.hasError) return ErrorView(snap.error);
           if (!snap.hasData) return const Center(child: CircularProgressIndicator());
           final accounts = snap.data!;
           if (accounts.isEmpty) {
@@ -97,6 +99,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   stream: FirestoreService.instance
                       .transactionsStream(selected.id!, typeFilter: _filterType.isEmpty ? null : _filterType),
                   builder: (context, snap) {
+                    if (snap.hasError) return ErrorView(snap.error);
                     if (!snap.hasData) return const Center(child: CircularProgressIndicator());
                     final txs = snap.data!;
                     if (txs.isEmpty) return const Center(child: Text('Aucune opération'));
@@ -179,6 +182,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return StreamBuilder<List<TransactionModel>>(
       stream: FirestoreService.instance.transactionsStream(accountId),
       builder: (context, snap) {
+        if (snap.hasError) return ErrorView(snap.error);
         if (!snap.hasData) return const SizedBox(height: 48);
         final txs = snap.data!.where((t) => !t.isCredit && t.type.isNotEmpty);
         final totals = <String, double>{};

@@ -20,11 +20,16 @@ class FirestoreService {
   }
 
   Stream<List<TransactionModel>> transactionsStream(String accountId, {String? typeFilter}) {
-    Query q = _db.collection('transactions').where('accountId', isEqualTo: accountId).orderBy('date', descending: true);
-    if (typeFilter != null && typeFilter.isNotEmpty) q = q.where('type', isEqualTo: typeFilter);
-    return q.snapshots().map((s) => s.docs
-        .map((d) => TransactionModel.fromMap(d.id, d.data() as Map<String, dynamic>))
-        .toList());
+    // Filtre par type et tri par date faits côté client : évite d'avoir à créer
+    // des index composites Firestore (sinon la requête échoue avec FAILED_PRECONDITION).
+    return _db.collection('transactions').where('accountId', isEqualTo: accountId).snapshots().map((s) {
+      var list = s.docs.map((d) => TransactionModel.fromMap(d.id, d.data())).toList();
+      if (typeFilter != null && typeFilter.isNotEmpty) {
+        list = list.where((t) => t.type == typeFilter).toList();
+      }
+      list.sort((a, b) => b.date.compareTo(a.date));
+      return list;
+    });
   }
 
   // ---- Projets ----
